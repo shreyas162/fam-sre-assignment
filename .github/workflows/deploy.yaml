@@ -1,0 +1,61 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY_HODR: hodr
+  ECR_REPOSITORY_BRAN: bran
+  EKS_CLUSTER_NAME: fam-cluster
+
+jobs:
+
+  build-and-deploy:
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+
+        with:
+          role-to-assume: arn:aws:iam::<ACCOUNT_ID>:role/github-actions-role
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build Hodr Image
+        run: |
+          docker build -t $ECR_REPOSITORY_HODR:${{ github.sha }} ./hodr
+
+      - name: Build Bran Image
+        run: |
+          docker build -t $ECR_REPOSITORY_BRAN:${{ github.sha }} ./bran
+
+      - name: Push Images
+        run: |
+          echo "Push hodr image to ECR"
+
+          echo "Push bran image to ECR"
+
+      - name: Configure kubectl
+        run: |
+          aws eks update-kubeconfig \
+            --region $AWS_REGION \
+            --name $EKS_CLUSTER_NAME
+
+      - name: Deploy
+        run: |
+          kubectl apply -f k8s/

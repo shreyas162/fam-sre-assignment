@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: bran
+  labels:
+    app: bran
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: bran
+
+  template:
+    metadata:
+      labels:
+        app: bran
+
+    spec:
+      containers:
+        - name: bran
+
+          image: <ECR_URL>/bran:latest
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8000
+
+          livenessProbe:
+            httpGet:
+              path: /bran/
+              port: 8000
+
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          readinessProbe:
+            httpGet:
+              path: /bran/
+              port: 8000
+
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+

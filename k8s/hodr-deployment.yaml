@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: hodr
+  labels:
+    app: hodr
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: hodr
+
+  template:
+    metadata:
+      labels:
+        app: hodr
+
+    spec:
+      containers:
+        - name: hodr
+
+          image: <ECR_URL>/hodr:latest
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8080
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+
+            initialDelaySeconds: 5
+            periodSeconds: 5
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
